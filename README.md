@@ -4,7 +4,7 @@ Projet M1 MIAGE (groupe N9) : plateforme de prise de rendez-vous patients / méd
 
 ```
 backend/    API REST Java 21 + Spring Boot 4 (Maven), base PostgreSQL Supabase
-frontend/   application React (à venir)
+frontend/   application web React 19 + Vite (npm)
 ```
 
 ## Lancer le back-end
@@ -35,7 +35,32 @@ Variables optionnelles : `PORT` (8080), `DDL_AUTO` (`update`), `SHOW_SQL` (`fals
 
 ⚠️ Le fichier `.env` contient le mot de passe : il est ignoré par Git, ne jamais le commiter.
 
-## Organisation du code (`fr.doctopaslibre`)
+## Lancer le front-end
+
+Prérequis : **Node.js 20 ou plus** (avec npm). Le back doit tourner en même temps.
+
+```bash
+cd frontend
+npm install      # la première fois seulement
+npm run dev
+```
+
+Ouvrir <http://localhost:5173> : la page d'accueil affiche « API : OK » et « Base de données : OK » si le front, le back et la base communiquent.
+
+L'API est appelée sur `http://localhost:8080` par défaut. Pour changer d'adresse, copier `frontend/.env.example` en `frontend/.env.local`.
+
+### Organisation du front (`frontend/src`)
+
+| Fichier / dossier | Contenu |
+|---|---|
+| `api.js` | client de l'API : `api.get('/api/...')`, `api.post(...)`, envoie le cookie de session |
+| `App.jsx` | liste des routes (une `<Route>` par écran) |
+| `pages/` | un écran par fichier, ex. `InscriptionPage.jsx` |
+| `composants/` | morceaux réutilisables (`Entete.jsx`, formulaires, cartes…) |
+
+Commandes utiles : `npm run build` (version de production dans `dist/`), `npm run lint`.
+
+## Organisation du back (`fr.doctopaslibre`)
 
 Architecture en couches de l'UML technique (`uml/equipe/` du dossier partagé) :
 
