@@ -112,7 +112,6 @@ class Creneau <<S1>> $s1 {
   - capacite : int
   + placesRestantes() : int
   + estDisponible() : boolean
-  + liberer() : void
 }
 class RendezVous <<S1>> $s1 {
   - id : Long
