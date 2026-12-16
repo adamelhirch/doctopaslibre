@@ -1,0 +1,186 @@
+@startuml
+' DoctoPasLibre - modèle du sprint 1 (source du fichier DoctoPasLibre-sprint1.mdj)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+title DoctoPasLibre - sprint 1
+
+abstract class Utilisateur <<S1>> $s1 {
+  - id : Long
+  - email : String
+  - motDePasseHache : String
+  - nom : String
+  - prenom : String
+  - telephone : String
+  - dateInscription : LocalDateTime
+  - actif : boolean
+  + verifierMotDePasse(mdp : String) : boolean
+  + modifierMotDePasse(ancien : String, nouveau : String) : void
+  + modifierProfil(nom : String, prenom : String, telephone : String) : void
+  + supprimerCompte() : void
+  + aAbonnementActif(type : Class) : boolean
+  + {abstract} getRole() : Role
+}
+class Patient <<S1>> $s1 {
+  - dateNaissance : LocalDate
+  - adresse : Adresse
+  + getHistoriqueRdv() : List<RendezVous>
+  + getMedecinsHabituels() : List<Medecin>
+  + estSantePlus() : boolean
+  + aConsenti() : boolean
+}
+abstract class ProfessionnelSante <<S1>> $s1 {
+  - numeroProfessionnel : String
+  - adresse : Adresse
+  - verifie : boolean
+  + estVerifie() : boolean
+}
+class Medecin <<S1>> $s1 {
+  + ajouterSpecialite(s : Specialite, honoraires : BigDecimal) : ExerciceSpecialite
+  + getSpecialitesActives() : List<ExerciceSpecialite>
+  + definirPreferee(e : ExerciceSpecialite) : void
+}
+class Laboratoire <<S1>> $s1
+class CabinetInfirmier <<S1>> $s1
+class Pharmacie <<S1>> $s1
+abstract class PolitiqueAnnulation <<S1>> $s1 {
+  - delaiMinHeures : int
+  - texte : String
+  + estAnnulationTardive(debutRdv : LocalDateTime) : boolean
+  + {abstract} appliquer(rdv : RendezVous) : void
+}
+class SansPenalite <<S1>> $s1
+class PenaliteFinanciere <<S1>> $s1 {
+  - montantEuros : BigDecimal
+}
+class BlocageReservation <<S1>> $s1 {
+  - joursBlocage : int
+}
+abstract class Abonnement <<S1>> $s1 {
+  - id : Long
+  - dateDebut : LocalDate
+  - dateFin : LocalDate
+  - prixEuros : BigDecimal
+  - referencePaiement : String
+  + estActif() : boolean
+  + {abstract} getLibelle() : String
+}
+class AbonnementSantePlus <<S1>> $s1
+class Consentement <<S1>> $s1 {
+  - id : Long
+  - accepte : boolean
+  - dateDecision : LocalDateTime
+  - versionTexte : String
+}
+class Specialite <<S1>> $s1 {
+  - id : Long
+  - code : String
+  - libelle : String
+}
+abstract class ExerciceSpecialite <<S1>> $s1 {
+  - id : Long
+  - honoraires : BigDecimal
+  - dureeConsultationMin : int
+  - active : boolean
+  - preferee : boolean
+  + activer() : void
+  + desactiver() : void
+  + capaciteParCreneau() : int
+}
+class ExerciceGeneraliste <<S1>> $s1
+class ExerciceCardiologie <<S1>> $s1
+class ExerciceDermatologie <<S1>> $s1 {
+  - orientation : OrientationDermato
+}
+class ExerciceKinesitherapie <<S1>> $s1 {
+  - capaciteMax : int
+  + capaciteParCreneau() : int
+}
+class ExerciceChirurgie <<S1>> $s1 {
+  - domaines : Set<DomaineChirurgie>
+}
+class PlageHoraire <<S1>> $s1 {
+  - jour : DayOfWeek
+  - heureDebut : LocalTime
+  - heureFin : LocalTime
+  + genererCreneaux(du : LocalDate, au : LocalDate) : List<Creneau>
+}
+class Creneau <<S1>> $s1 {
+  - id : Long
+  - debut : LocalDateTime
+  - fin : LocalDateTime
+  - capacite : int
+  + placesRestantes() : int
+  + estDisponible() : boolean
+  + liberer() : void
+}
+class RendezVous <<S1>> $s1 {
+  - id : Long
+  - motif : String
+  - statut : StatutRdv
+  - dateCreation : LocalDateTime
+  - politiqueAcceptee : boolean
+  - dateAnnulation : LocalDateTime
+  + confirmer() : void
+  + annuler() : void
+  + marquerHonore() : void
+  + marquerNonHonore() : void
+}
+class Adresse <<S1>> <<embeddable>> $s1 {
+  - rue : String
+  - codePostal : String
+  - ville : String
+  - latitude : double
+  - longitude : double
+  + distanceKm(autre : Adresse) : double
+}
+enum Role <<S1>> $s1 {
+  PATIENT
+  MEDECIN
+  LABORATOIRE
+  CABINET_INFIRMIER
+  PHARMACIE
+  MODERATEUR
+}
+enum OrientationDermato <<S1>> $s1 {
+  ESTHETIQUE
+  PATHOLOGIQUE
+  LES_DEUX
+}
+enum DomaineChirurgie <<S1>> $s1 {
+  ORTHOPEDIQUE
+  CARDIAQUE
+}
+enum StatutRdv <<S1>> $s1 {
+  CONFIRME
+  ANNULE
+  HONORE
+  NON_HONORE
+}
+
+Utilisateur <|-- Patient
+Utilisateur <|-- ProfessionnelSante
+ProfessionnelSante <|-- Medecin
+ProfessionnelSante <|-- Laboratoire
+ProfessionnelSante <|-- CabinetInfirmier
+ProfessionnelSante <|-- Pharmacie
+Medecin "1" *-- "0..1" PolitiqueAnnulation : définit >
+Utilisateur "1" *-- "0..*" Abonnement : souscrit >
+Abonnement <|-- AbonnementSantePlus
+PolitiqueAnnulation <|-- SansPenalite
+PolitiqueAnnulation <|-- PenaliteFinanciere
+PolitiqueAnnulation <|-- BlocageReservation
+Patient "1" *-- "0..*" Consentement : donne >
+Medecin "1" *-- "0..*" ExerciceSpecialite : exerce >
+ExerciceSpecialite "0..*" --> "1" Specialite : concerne >
+ExerciceSpecialite <|-- ExerciceGeneraliste
+ExerciceSpecialite <|-- ExerciceCardiologie
+ExerciceSpecialite <|-- ExerciceDermatologie
+ExerciceSpecialite <|-- ExerciceKinesitherapie
+ExerciceSpecialite <|-- ExerciceChirurgie
+ExerciceSpecialite "1" *-- "0..*" PlageHoraire : horaires >
+ExerciceSpecialite "1" *-- "0..*" Creneau : propose >
+Creneau "1" -- "0..*" RendezVous : réserve <
+note on link : nombre de RDV <= capacite (1 sauf kiné)
+Patient "1" -- "0..*" RendezVous : prend >
+@enduml

@@ -5,7 +5,38 @@ Projet M1 MIAGE (groupe N9) : plateforme de prise de rendez-vous patients / méd
 ```
 backend/    API REST Java 21 + Spring Boot 4 (Maven), base PostgreSQL Supabase
 frontend/   application web React 19 + Vite (npm)
+docs/       diagrammes UML, MCD et MLD
 ```
+
+## Modèle de données et architecture
+
+### Architecture
+
+```mermaid
+flowchart LR
+    U[Navigateur] --> R["Front React<br/>pages/ · composants/ · api.js"]
+    R -- "JSON + cookie de session<br/>http://localhost:8080/api/..." --> C
+    subgraph B["Back Spring Boot"]
+        C[controller] --> S["service<br/>interface + Impl"] --> D["dao<br/>JpaRepository"] --> M[model<br/>entités JPA]
+    end
+    D --> DB[("PostgreSQL<br/>Supabase")]
+```
+
+Diagramme technique du sprint 1 (contrôleurs, services, DAO) :
+
+![Architecture technique](docs/uml/DoctoPasLibre-sprint1-technique.png)
+
+### Diagramme de classes (UML)
+
+![Diagramme de classes du sprint 1](docs/uml/DoctoPasLibre-sprint1.png)
+
+### MCD
+
+![MCD du sprint 1](docs/mcd/mcd-sprint1.png)
+
+Le MLD (tables, clés, choix d'héritage JPA) est dans [docs/mcd/MCD-MLD.md](docs/mcd/MCD-MLD.md).
+
+Sources modifiables : `docs/uml/*.puml` (PlantUML), `docs/uml/DoctoPasLibre-sprint1.mdj` (StarUML), `docs/mcd/mcd-sprint1.mcd` (Mocodo).
 
 ## Lancer le back-end
 

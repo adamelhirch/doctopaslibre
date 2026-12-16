@@ -1,0 +1,52 @@
+% MCD DoctoPasLibre - sprint 1 (source Mocodo 4, tiré de uml/equipe/DoctoPasLibre-sprint1)
+% Modifier puis régénérer : mocodo -i mcd-sprint1.mcd --flex 0  (ou coller dans https://www.mocodo.net)
+% Une ligne = une boîte, une ligne vide = rangée suivante, ":" = case vide (sert à éviter les croisements)
+
+CONSENTEMENT: idConsentement, accepte, dateDecision, versionTexte
+DONNER, 0N PATIENT, 11 CONSENTEMENT
+PATIENT: _dateNaissance, rue, codePostal, ville, latitude, longitude
+:
+PRENDRE, 0N PATIENT, 11 RENDEZ_VOUS
+RENDEZ_VOUS: idRdv, motif, statut, dateCreation, politiqueAcceptee, dateAnnulation
+
+ABONNEMENT: idAbonnement, typeAbonnement, dateDebut, dateFin, prixEuros, referencePaiement
+SOUSCRIRE, 0N UTILISATEUR, 11 ABONNEMENT
+UTILISATEUR: idUtilisateur, email, motDePasseHache, nom, prenom, telephone, dateInscription, actif
+/XT\ UTILISATEUR <- PATIENT, PROFESSIONNEL_SANTE
+:
+RESERVER, 0N CRENEAU, 11 RENDEZ_VOUS
+
+:
+:
+:
+PROFESSIONNEL_SANTE: _numeroProfessionnel, rue, codePostal, ville, latitude, longitude, verifie
+:
+CRENEAU: idCreneau, debut, fin, capacite
+
+:
+:
+:
+/XT\ PROFESSIONNEL_SANTE <- MEDECIN, LABORATOIRE, CABINET_INFIRMIER, PHARMACIE
+:
+PROPOSER, 0N EXERCICE_SPECIALITE, 11 CRENEAU
+
+LABORATOIRE:
+CABINET_INFIRMIER:
+PHARMACIE:
+MEDECIN:
+EXERCER, 0N MEDECIN, 11 EXERCICE_SPECIALITE
+EXERCICE_SPECIALITE: idExercice, honoraires, dureeConsultationMin, active, preferee, orientationDermato, capaciteMax, domainesChirurgie
+
+:
+:
+POLITIQUE_ANNULATION: idPolitique, typePolitique, delaiMinHeures, texte, montantEuros, joursBlocage
+DEFINIR, 01 MEDECIN, 11 POLITIQUE_ANNULATION
+AVOIR_HORAIRES, 0N EXERCICE_SPECIALITE, 11 PLAGE_HORAIRE
+CONCERNER, 0N SPECIALITE, 11 EXERCICE_SPECIALITE
+
+:
+:
+:
+:
+PLAGE_HORAIRE: idPlage, jour, heureDebut, heureFin
+SPECIALITE: idSpecialite, code, libelle
