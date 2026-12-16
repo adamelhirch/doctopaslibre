@@ -1,0 +1,124 @@
+@startuml
+' DoctoPasLibre - couche technique sprint 1 : comptes (US 5, 6, 9, 10, 101, 15, 16)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+title Technique sprint 1 - comptes
+
+class InscriptionController $tech {
+  + inscrire(dto : InscriptionDTO) : ResponseEntity
+}
+class ConnexionController $tech {
+  + connecter(email : String, mdp : String, session : HttpSession) : ResponseEntity
+}
+class DeconnexionController $tech {
+  + deconnecter(session : HttpSession) : ResponseEntity
+}
+class ProfilController $tech {
+  + lireCompte(session : HttpSession) : ResponseEntity
+  + modifierProfil(dto : ProfilDTO, session : HttpSession) : ResponseEntity
+}
+class SuppressionCompteController $tech {
+  + supprimerCompte(session : HttpSession) : ResponseEntity
+}
+class SantePlusController $tech {
+  + souscrire(session : HttpSession) : ResponseEntity
+  + statut(session : HttpSession) : ResponseEntity
+}
+class ConsentementController $tech {
+  + consentir(accepte : boolean, patientId : Long) : ResponseEntity
+  + lire(patientId : Long) : ResponseEntity
+}
+class WebConfig $tech {
+  + addInterceptors(registry : InterceptorRegistry) : void
+}
+class ConnexionInterceptor $tech {
+  + preHandle(req : HttpServletRequest, rep : HttpServletResponse, h : Object) : boolean
+}
+interface InscriptionService $tech {
+  + inscrire(dto : InscriptionDTO) : Utilisateur
+}
+interface ConnexionService $tech {
+  + connecter(email : String, mdp : String) : Utilisateur
+}
+interface ProfilService $tech {
+  + lireCompte(id : Long) : Utilisateur
+  + modifierProfil(id : Long, dto : ProfilDTO) : Utilisateur
+}
+interface SuppressionCompteService $tech {
+  + supprimerCompte(id : Long) : void
+}
+interface SantePlusService $tech {
+  + souscrire(patientId : Long) : AbonnementSantePlus
+  + statut(patientId : Long) : AbonnementSantePlus
+}
+interface ConsentementService $tech {
+  + enregistrer(patientId : Long, accepte : boolean) : Consentement
+  + lireDernier(patientId : Long) : Consentement
+}
+class InscriptionServiceImpl $tech
+class ConnexionServiceImpl $tech
+class ProfilServiceImpl $tech
+class SuppressionCompteServiceImpl $tech
+class SantePlusServiceImpl $tech
+class ConsentementServiceImpl $tech
+interface ServicePaiement $tech {
+  + payer(u : Utilisateur, montantEuros : BigDecimal) : String
+}
+class PaiementSimule $tech
+class BCryptPasswordEncoder $tech {
+  + encode(mdp : String) : String
+  + matches(mdp : String, hache : String) : boolean
+}
+interface UtilisateurDAO <<JpaRepository>> $tech {
+  + findByEmail(email : String) : Optional<Utilisateur>
+}
+interface PatientDAO <<JpaRepository>> $tech
+interface AbonnementDAO <<JpaRepository>> $tech {
+  + findByUtilisateurId(id : Long) : List<Abonnement>
+}
+interface ConsentementDAO <<JpaRepository>> $tech {
+  + findByPatientIdOrderByDateDecisionDesc(patientId : Long) : List<Consentement>
+}
+interface RendezVousDAO <<JpaRepository>> $tech {
+  + findByPatientId(patientId : Long) : List<RendezVous>
+}
+class Utilisateur $dom
+class Patient $dom
+class Abonnement $dom
+class Consentement $dom
+class RendezVous $dom
+
+InscriptionController --> InscriptionService
+ConnexionController --> ConnexionService
+ProfilController --> ProfilService
+SuppressionCompteController --> SuppressionCompteService
+SantePlusController --> SantePlusService
+ConsentementController --> ConsentementService
+WebConfig --> ConnexionInterceptor
+InscriptionService <|.. InscriptionServiceImpl
+ConnexionService <|.. ConnexionServiceImpl
+ProfilService <|.. ProfilServiceImpl
+SuppressionCompteService <|.. SuppressionCompteServiceImpl
+SantePlusService <|.. SantePlusServiceImpl
+ConsentementService <|.. ConsentementServiceImpl
+InscriptionServiceImpl --> UtilisateurDAO
+InscriptionServiceImpl --> BCryptPasswordEncoder
+ConnexionServiceImpl --> UtilisateurDAO
+ConnexionServiceImpl --> BCryptPasswordEncoder
+ProfilServiceImpl --> UtilisateurDAO
+ProfilServiceImpl --> BCryptPasswordEncoder
+SuppressionCompteServiceImpl --> UtilisateurDAO
+SuppressionCompteServiceImpl --> RendezVousDAO
+SantePlusServiceImpl --> PatientDAO
+SantePlusServiceImpl --> AbonnementDAO
+SantePlusServiceImpl --> ServicePaiement
+ServicePaiement <|.. PaiementSimule
+ConsentementServiceImpl --> ConsentementDAO
+ConsentementServiceImpl --> PatientDAO
+UtilisateurDAO ..> Utilisateur
+PatientDAO ..> Patient
+AbonnementDAO ..> Abonnement
+ConsentementDAO ..> Consentement
+RendezVousDAO ..> RendezVous
+@enduml

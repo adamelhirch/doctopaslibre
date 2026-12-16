@@ -1,0 +1,127 @@
+@startuml
+' DoctoPasLibre - couche technique sprint 1 : espace médecin (US 28, 29, 30, 35, 41, 42, 43)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+title Technique sprint 1 - espace medecin
+
+class SpecialiteController $tech {
+  + lister() : ResponseEntity
+  + mesSpecialites(session : HttpSession) : ResponseEntity
+  + ajouter(specialiteId : Long, honoraires : BigDecimal, session : HttpSession) : ResponseEntity
+  + retirer(exerciceId : Long, session : HttpSession) : ResponseEntity
+}
+class HoraireController $tech {
+  + definirHoraires(exerciceId : Long, dto : HorairesDTO, session : HttpSession) : ResponseEntity
+  + creneauxLibres(exerciceId : Long) : ResponseEntity
+}
+class PolitiqueController $tech {
+  + definir(p : PolitiqueDTO, session : HttpSession) : ResponseEntity
+  + lireMienne(session : HttpSession) : ResponseEntity
+  + lirePourMedecin(medecinId : Long) : ResponseEntity
+}
+class PreferenceController $tech {
+  + definirPreferee(exerciceId : Long, session : HttpSession) : ResponseEntity
+  + activer(exerciceId : Long, active : boolean, session : HttpSession) : ResponseEntity
+}
+class DermatologieController $tech {
+  + definirOrientation(exerciceId : Long, o : OrientationDermato, session : HttpSession) : ResponseEntity
+}
+class KinesitherapieController $tech {
+  + definirCapacite(exerciceId : Long, capaciteMax : int, session : HttpSession) : ResponseEntity
+}
+class ChirurgieController $tech {
+  + definirDomaines(exerciceId : Long, domaines : Set<DomaineChirurgie>, session : HttpSession) : ResponseEntity
+}
+interface SpecialiteService $tech {
+  + lister() : List<Specialite>
+  + mesSpecialites(medecinId : Long) : List<ExerciceSpecialite>
+  + ajouter(medecinId : Long, specialiteId : Long, honoraires : BigDecimal) : ExerciceSpecialite
+  + retirer(medecinId : Long, exerciceId : Long) : void
+}
+interface HoraireService $tech {
+  + definirHoraires(medecinId : Long, exerciceId : Long, dto : HorairesDTO) : void
+  + creneauxLibres(exerciceId : Long) : List<Creneau>
+}
+interface PolitiqueService $tech {
+  + definir(medecinId : Long, p : PolitiqueDTO) : PolitiqueAnnulation
+  + lire(medecinId : Long) : PolitiqueAnnulation
+}
+interface PreferenceService $tech {
+  + definirPreferee(medecinId : Long, exerciceId : Long) : void
+  + activer(medecinId : Long, exerciceId : Long, active : boolean) : void
+}
+interface DermatologieService $tech {
+  + definirOrientation(medecinId : Long, exerciceId : Long, o : OrientationDermato) : void
+}
+interface KinesitherapieService $tech {
+  + definirCapacite(medecinId : Long, exerciceId : Long, capaciteMax : int) : void
+}
+interface ChirurgieService $tech {
+  + definirDomaines(medecinId : Long, exerciceId : Long, domaines : Set<DomaineChirurgie>) : void
+}
+class SpecialiteServiceImpl $tech
+class HoraireServiceImpl $tech
+class PolitiqueServiceImpl $tech
+class PreferenceServiceImpl $tech
+class DermatologieServiceImpl $tech
+class KinesitherapieServiceImpl $tech
+class ChirurgieServiceImpl $tech
+interface MedecinDAO <<JpaRepository>> $tech {
+  + findBySpecialite(code : String) : List<Medecin>
+}
+interface SpecialiteDAO <<JpaRepository>> $tech {
+  + findByCode(code : String) : Optional<Specialite>
+}
+interface ExerciceSpecialiteDAO <<JpaRepository>> $tech {
+  + findByMedecinId(medecinId : Long) : List<ExerciceSpecialite>
+}
+interface PlageHoraireDAO <<JpaRepository>> $tech {
+  + findByExerciceId(exerciceId : Long) : List<PlageHoraire>
+}
+interface CreneauDAO <<JpaRepository>> $tech {
+  + findDisponibles(exerciceId : Long) : List<Creneau>
+}
+interface PolitiqueAnnulationDAO <<JpaRepository>> $tech {
+  + findByMedecinId(medecinId : Long) : Optional<PolitiqueAnnulation>
+}
+class Medecin $dom
+class Specialite $dom
+class ExerciceSpecialite $dom
+class PlageHoraire $dom
+class Creneau $dom
+class PolitiqueAnnulation $dom
+
+SpecialiteController --> SpecialiteService
+HoraireController --> HoraireService
+PolitiqueController --> PolitiqueService
+PreferenceController --> PreferenceService
+DermatologieController --> DermatologieService
+KinesitherapieController --> KinesitherapieService
+ChirurgieController --> ChirurgieService
+SpecialiteService <|.. SpecialiteServiceImpl
+HoraireService <|.. HoraireServiceImpl
+PolitiqueService <|.. PolitiqueServiceImpl
+PreferenceService <|.. PreferenceServiceImpl
+DermatologieService <|.. DermatologieServiceImpl
+KinesitherapieService <|.. KinesitherapieServiceImpl
+ChirurgieService <|.. ChirurgieServiceImpl
+SpecialiteServiceImpl --> MedecinDAO
+SpecialiteServiceImpl --> SpecialiteDAO
+SpecialiteServiceImpl --> ExerciceSpecialiteDAO
+HoraireServiceImpl --> ExerciceSpecialiteDAO
+HoraireServiceImpl --> PlageHoraireDAO
+HoraireServiceImpl --> CreneauDAO
+PolitiqueServiceImpl --> MedecinDAO
+PolitiqueServiceImpl --> PolitiqueAnnulationDAO
+PreferenceServiceImpl --> ExerciceSpecialiteDAO
+DermatologieServiceImpl --> ExerciceSpecialiteDAO
+KinesitherapieServiceImpl --> ExerciceSpecialiteDAO
+ChirurgieServiceImpl --> ExerciceSpecialiteDAO
+MedecinDAO ..> Medecin
+SpecialiteDAO ..> Specialite
+ExerciceSpecialiteDAO ..> ExerciceSpecialite
+PlageHoraireDAO ..> PlageHoraire
+CreneauDAO ..> Creneau
+PolitiqueAnnulationDAO ..> PolitiqueAnnulation
+@enduml

@@ -1,0 +1,95 @@
+@startuml
+' DoctoPasLibre - couche technique sprint 1 : recherche et rendez-vous (US 8, 11, 12, 13, 14)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+title Technique sprint 1 - recherche et rendez-vous
+
+class RechercheMedecinController $tech {
+  + rechercher(specialite : String, ville : String) : ResponseEntity
+  + fiche(id : Long) : ResponseEntity
+}
+class ProximiteController $tech {
+  + rechercherProches(specialite : String, session : HttpSession) : ResponseEntity
+}
+class ReservationController $tech {
+  + reserver(creneauId : Long, motif : String, politiqueAcceptee : boolean, session : HttpSession) : ResponseEntity
+}
+class AnnulationController $tech {
+  + annuler(id : Long, session : HttpSession) : ResponseEntity
+}
+class HistoriqueController $tech {
+  + historique(session : HttpSession) : ResponseEntity
+}
+interface RechercheMedecinService $tech {
+  + rechercher(specialite : String, ville : String) : List<Medecin>
+  + fiche(id : Long) : Medecin
+}
+interface ProximiteService $tech {
+  + rechercherProches(patientId : Long, specialite : String) : List<Medecin>
+  + medecinsHabituels(patientId : Long) : List<Medecin>
+}
+interface ReservationService $tech {
+  + reserver(patientId : Long, creneauId : Long, motif : String, politiqueAcceptee : boolean) : RendezVous
+}
+interface AnnulationService $tech {
+  + annuler(patientId : Long, rdvId : Long) : boolean
+}
+interface HistoriqueService $tech {
+  + historique(patientId : Long) : List<RendezVous>
+}
+class RechercheMedecinServiceImpl $tech
+class ProximiteServiceImpl $tech
+class ReservationServiceImpl $tech
+class AnnulationServiceImpl $tech
+class HistoriqueServiceImpl $tech
+interface MedecinDAO <<JpaRepository>> $tech {
+  + findBySpecialite(code : String) : List<Medecin>
+}
+interface PatientDAO <<JpaRepository>> $tech
+interface UtilisateurDAO <<JpaRepository>> $tech {
+  + findByEmail(email : String) : Optional<Utilisateur>
+}
+interface CreneauDAO <<JpaRepository>> $tech {
+  + findDisponibles(exerciceId : Long) : List<Creneau>
+}
+interface RendezVousDAO <<JpaRepository>> $tech {
+  + findByPatientId(patientId : Long) : List<RendezVous>
+}
+interface PolitiqueAnnulationDAO <<JpaRepository>> $tech {
+  + findByMedecinId(medecinId : Long) : Optional<PolitiqueAnnulation>
+}
+class Medecin $dom
+class Patient $dom
+class Utilisateur $dom
+class Creneau $dom
+class RendezVous $dom
+class PolitiqueAnnulation $dom
+
+RechercheMedecinController --> RechercheMedecinService
+ProximiteController --> ProximiteService
+ReservationController --> ReservationService
+AnnulationController --> AnnulationService
+HistoriqueController --> HistoriqueService
+RechercheMedecinService <|.. RechercheMedecinServiceImpl
+ProximiteService <|.. ProximiteServiceImpl
+ReservationService <|.. ReservationServiceImpl
+AnnulationService <|.. AnnulationServiceImpl
+HistoriqueService <|.. HistoriqueServiceImpl
+RechercheMedecinServiceImpl --> MedecinDAO
+ProximiteServiceImpl --> MedecinDAO
+ProximiteServiceImpl --> UtilisateurDAO
+ProximiteServiceImpl --> RendezVousDAO
+ReservationServiceImpl --> PatientDAO
+ReservationServiceImpl --> CreneauDAO
+ReservationServiceImpl --> RendezVousDAO
+AnnulationServiceImpl --> RendezVousDAO
+AnnulationServiceImpl --> PolitiqueAnnulationDAO
+HistoriqueServiceImpl --> RendezVousDAO
+MedecinDAO ..> Medecin
+PatientDAO ..> Patient
+UtilisateurDAO ..> Utilisateur
+CreneauDAO ..> Creneau
+RendezVousDAO ..> RendezVous
+PolitiqueAnnulationDAO ..> PolitiqueAnnulation
+@enduml

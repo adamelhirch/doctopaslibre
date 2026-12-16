@@ -22,9 +22,19 @@ flowchart LR
     D --> DB[("PostgreSQL<br/>Supabase")]
 ```
 
-Diagramme technique du sprint 1 (contrôleurs, services, DAO) :
+Diagrammes techniques du sprint 1 (contrôleurs, services, DAO). Chaque US a son propre controller et son propre service (interface + Impl), pour que deux personnes ne modifient pas le même fichier :
 
-![Architecture technique](docs/uml/DoctoPasLibre-sprint1-technique.png)
+Comptes (création, connexion, déconnexion, profil, suppression, santé+, consentement) :
+
+![Technique comptes](docs/uml/DoctoPasLibre-sprint1-technique-comptes.png)
+
+Recherche et rendez-vous (liste des médecins, proximité, prise de RDV, annulation, historique) :
+
+![Technique recherche et RDV](docs/uml/DoctoPasLibre-sprint1-technique-rdv.png)
+
+Espace médecin (spécialités, horaires, politique d'annulation, spécialité préférée, dermatologie, kiné, chirurgie) :
+
+![Technique espace médecin](docs/uml/DoctoPasLibre-sprint1-technique-medecin.png)
 
 ### Diagramme de classes (UML)
 
@@ -103,7 +113,7 @@ Architecture en couches de l'UML technique (`uml/equipe/` du dossier partagé) :
 | `model` | entités JPA (`@Entity`) |
 | `config` | CORS, `BCryptPasswordEncoder` |
 
-Chaque US crée ses propres classes (voir ses sous-tâches Jira). Les tables sont créées automatiquement par Hibernate à partir des entités (`ddl-auto=update`).
+Chaque US crée ses propres classes : un `XxxController` et un `XxxService` + `XxxServiceImpl` par US (voir ses sous-tâches Jira). Les entités et les DAO partagés sont créés une seule fois par l'US indiquée dans Jira ; une autre US ne les modifie que si sa sous-tâche le dit. Les tables sont créées automatiquement par Hibernate à partir des entités (`ddl-auto=update`).
 
 Front React : les appels vers l'API se font sur `http://localhost:8080/api/...` avec `credentials: 'include'` (la connexion utilise la session).
 
